@@ -1,4 +1,4 @@
-﻿// Copyright © 2017-2026 QL-Win Contributors
+// Copyright © 2017-2026 QL-Win Contributors
 //
 // This file is part of QuickLook program.
 //
@@ -45,6 +45,7 @@ public partial class ViewerWindow : Window
     private Size _customWindowSize = Size.Empty;
     private bool _ignoreNextWindowSizeChange;
     private string _path = string.Empty;
+    private int _viewGeneration;
     private FileSystemWatcher _autoReloadWatcher;
     private readonly bool _autoReload;
 

@@ -1,4 +1,4 @@
-﻿// Copyright © 2017-2026 QL-Win Contributors
+// Copyright © 2017-2026 QL-Win Contributors
 //
 // This file is part of QuickLook program.
 //
@@ -268,6 +268,7 @@ public partial class ViewerWindow
         Plugin = null;
 
         _path = string.Empty;
+        _viewGeneration++;
     }
 
     internal void BeginShow(IViewer matchedPlugin, string path,
@@ -275,6 +276,10 @@ public partial class ViewerWindow
     {
         _path = path;
         Plugin = matchedPlugin;
+
+        // Every show gets a new generation: a queued View callback from an older show must never call
+        // the replacement plugin, even when the path is identical (placeholder -> InfoPanel fallback).
+        var generation = ++_viewGeneration;
 
         ContextObject.Reset();
 
@@ -355,8 +360,12 @@ public partial class ViewerWindow
         {
             try
             {
-                // Avoid main thread scheduling lag
-                if (Plugin is null) return;
+                // Avoid main thread scheduling lag. The window may have moved to another preview while
+                // this callback was queued, for example when a "Preparing preview…" placeholder has
+                // already been replaced by the materialized preview; never call the new plugin with
+                // the old path or invoke it twice for the same show.
+                if (Plugin is null || generation != _viewGeneration
+                 || !string.Equals(_path, path, StringComparison.Ordinal)) return;
 
                 Plugin.View(path, ContextObject);
 

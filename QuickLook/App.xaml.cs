@@ -150,6 +150,9 @@ public partial class App : Application
 
         RunListener(e);
 
+        // Retry temp-copy removals that could not finish before the previous session exited.
+        ShellItemHelper.FlushPendingCleanup();
+
         // First instance: run and preview this file
         if (e.Args.Any())
         {
@@ -293,6 +296,7 @@ public partial class App : Application
         TrayIconManager.GetInstance().Dispose();
         KeystrokeDispatcher.GetInstance().Dispose();
         ViewWindowManager.GetInstance().Dispose();
+        ShellItemHelper.FlushPendingCleanup();
     }
 
     /// <summary>

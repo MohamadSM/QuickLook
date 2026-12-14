@@ -168,6 +168,9 @@ internal sealed class InteropServer : IDisposable
                     var path = GetPath(message);
                     var topmost = GetBoolean(message, "topmost");
                     var pin = GetBoolean(message, "pin");
+                    if (!string.IsNullOrEmpty(path)
+                     && !await ViewWindowManager.EnsurePathResolvedAsync(path).ConfigureAwait(false))
+                        throw new InteropException(InteropException.NotFound, "Path does not exist");
                     return await OnUiThread(() => Toggle(session, path, topmost, pin)).ConfigureAwait(false);
                 }
 
@@ -178,6 +181,8 @@ internal sealed class InteropServer : IDisposable
                     var pin = GetBoolean(message, "pin");
                     if (session.HasQueuedShowRequest())
                         return Result("superseded");
+                    if (!await ViewWindowManager.EnsurePathResolvedAsync(path).ConfigureAwait(false))
+                        throw new InteropException(InteropException.NotFound, "Path does not exist");
                     return await OnUiThread(() => Show(session, path, topmost, pin)).ConfigureAwait(false);
                 }
 
@@ -186,6 +191,8 @@ internal sealed class InteropServer : IDisposable
                     var path = GetPath(message);
                     if (session.HasQueuedShowRequest())
                         return Result("superseded");
+                    if (!await ViewWindowManager.EnsurePathResolvedAsync(path).ConfigureAwait(false))
+                        throw new InteropException(InteropException.NotFound, "Path does not exist");
                     return await OnUiThread(() => ViewWindowManager.GetInstance().IsPreviewVisible
                         ? Show(session, path, false, false)
                         : Result("ignored")).ConfigureAwait(false);
